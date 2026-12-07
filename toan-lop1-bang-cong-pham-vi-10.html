@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trò Chơi Toán Lớp 1 - Bảng Cộng Trong Phạm Vi 10</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
+  body {
+    margin: 0; padding: 14px;
+    background: linear-gradient(135deg, #e1f5fe 0%, #fffde7 50%, #fce4ec 100%);
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .game-box {
+    background: #ffffff; border: 4px solid #ffb300; border-radius: 24px;
+    padding: 20px 24px; max-width: 900px; width: 100%;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+  }
+  .top-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 14px;
+  }
+  h1 { margin: 0; font-size: 24px; color: #e65100; }
+  .stats {
+    display: flex; gap: 10px; font-weight: bold; font-size: 15px;
+  }
+  .badge-score { background: #e8f5e9; color: #1b5e20; padding: 6px 14px; border-radius: 999px; border: 1.5px solid #66bb6a; }
+  .badge-sound { background: #e3f2fd; color: #0d47a1; padding: 6px 14px; border-radius: 999px; border: 1.5px solid #64b5f6; cursor: pointer; }
+
+  .group-bar {
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+    background: #fff8e1; padding: 10px; border-radius: 14px; border: 1.5px solid #ffe082;
+    margin-bottom: 18px;
+  }
+  .grp-btn {
+    border: 2px solid #90caf9; background: white; color: #0d47a1;
+    font-weight: bold; font-size: 13.5px; padding: 6px 11px; border-radius: 10px;
+    cursor: pointer; transition: all 0.12s;
+  }
+  .grp-btn:hover { background: #e3f2fd; }
+  .grp-btn.active { background: #1e88e5; color: white; border-color: #0d47a1; }
+
+  .question-area {
+    background: #f3e5f5; border: 3px dashed #ab47bc; border-radius: 20px;
+    padding: 24px 16px; text-align: center; margin-bottom: 20px;
+  }
+  .equation {
+    font-size: 52px; font-weight: 800; color: #1a237e;
+    display: inline-flex; align-items: center; justify-content: center; gap: 14px;
+    flex-wrap: wrap;
+  }
+  .ans-slot {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 92px; height: 76px; padding: 0 14px;
+    border-radius: 16px; background: white; border: 3.5px solid #ff7043;
+    color: #d84315; font-size: 48px; font-weight: 900;
+  }
+  .ans-slot.correct { background: #e8f5e9; border-color: #2e7d32; color: #1b5e20; }
+  .ans-slot.wrong { background: #ffebee; border-color: #c62828; color: #b71c1c; }
+
+  .feedback {
+    margin-top: 12px; font-size: 18px; font-weight: bold; min-height: 28px;
+  }
+  .feedback.ok { color: #2e7d32; }
+  .feedback.err { color: #c62828; }
+
+  .choices-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    gap: 10px; margin-bottom: 18px;
+  }
+  .num-btn {
+    border: none; border-radius: 14px; padding: 14px 8px;
+    font-size: 26px; font-weight: 800; color: white; background: #0288d1;
+    cursor: pointer; box-shadow: 0 4px 0 #01579b; transition: transform 0.08s, background 0.15s;
+  }
+  .num-btn:hover { filter: brightness(1.06); }
+  .num-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #01579b; }
+  .num-btn.wrong-pick { background: #e53935; box-shadow: 0 4px 0 #8e0000; }
+  .num-btn.right-pick { background: #43a047; box-shadow: 0 4px 0 #1b5e20; }
+
+  .bottom-actions {
+    display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
+  }
+  .action-btn {
+    border: none; border-radius: 12px; padding: 11px 20px; font-size: 15px;
+    font-weight: bold; color: white; background: #fb8c00; cursor: pointer;
+    box-shadow: 0 4px 0 #e65100;
+  }
+  .action-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #e65100; }
+</style>
+</head>
+<body>
+
+<div class="game-box">
+  <div class="top-bar">
+    <h1>🧮 BẢNG CỘNG TRONG PHẠM VI 10</h1>
+    <div class="stats">
+      <div class="badge-score" id="scoreBadge">⭐ Đúng: 0 / 0</div>
+      <div class="badge-sound" id="soundBadge" onclick="toggleSound()">🔊 Âm thanh: Bật</div>
+    </div>
+  </div>
+
+  <div class="group-bar" id="groupBar">
+    <button class="grp-btn active" onclick="setGroup('ALL', this)">🌟 Tổng hợp (≤ 10)</button>
+    <button class="grp-btn" onclick="setGroup(1, this)">Bảng cộng 1</button>
+    <button class="grp-btn" onclick="setGroup(2, this)">Bảng cộng 2</button>
+    <button class="grp-btn" onclick="setGroup(3, this)">Bảng cộng 3</button>
+    <button class="grp-btn" onclick="setGroup(4, this)">Bảng cộng 4</button>
+    <button class="grp-btn" onclick="setGroup(5, this)">Bảng cộng 5</button>
+    <button class="grp-btn" onclick="setGroup(6, this)">Bảng cộng 6</button>
+    <button class="grp-btn" onclick="setGroup(7, this)">Bảng cộng 7</button>
+    <button class="grp-btn" onclick="setGroup(8, this)">Bảng cộng 8</button>
+    <button class="grp-btn" onclick="setGroup(9, this)">Bảng cộng 9</button>
+  </div>
+
+  <div class="question-area">
+    <div class="equation" id="equationText">
+      <span>1</span> <span>+</span> <span>1</span> <span>=</span>
+      <span class="ans-slot" id="ansSlot">?</span>
+    </div>
+    <div class="feedback" id="feedbackText">Bé hãy chọn kết quả đúng ở bên dưới nhé!</div>
+  </div>
+
+  <div class="choices-grid" id="choicesGrid"></div>
+
+  <div class="bottom-actions">
+    <button class="action-btn" onclick="nextQuestion()">➡️ Câu tiếp theo</button>
+    <button class="action-btn" style="background:#00897b; box-shadow:0 4px 0 #004d40;" onclick="resetScore()">🔄 Làm lại từ đầu</button>
+  </div>
+</div>
+
+<script>
+// Tạo toàn bộ các phép cộng trong phạm vi 10 (a + b = c với c <= 10, a, b >= 1)
+const allProblems = [];
+for (let a = 1; a <= 9; a++) {
+  for (let b = 1; b <= 10 - a; b++) {
+    allProblems.push({ a, b, ans: a + b });
+  }
+}
+
+let currentGroup = 'ALL';
+let currentProblem = null;
+let correctCount = 0;
+let totalAttempts = 0;
+let solvedCurrent = false;
+let soundEnabled = true;
+let audioCtx = null;
+
+function getAudioContext() {
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) audioCtx = new AudioContextClass();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+// Tiếng chuông "tinh" khi trả lời đúng
+function playTinh() {
+  if (!soundEnabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const freqs = [1046.5, 1567.98]; // C6 + G6 tạo âm "tinh" sáng rõ như tiếng chuông
+  freqs.forEach((f, idx) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f, now + idx * 0.02);
+
+    gain.gain.setValueAtTime(0.001, now + idx * 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.02 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.02 + 0.55);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now + idx * 0.02);
+    osc.stop(now + idx * 0.02 + 0.58);
+  });
+}
+
+// Tiếng "tè" khi chọn sai kết quả
+function playTe() {
+  if (!soundEnabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(195, now);
+  osc.frequency.linearRampToValueAtTime(145, now + 0.28);
+
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(0.2, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.32);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.34);
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundBadge').textContent = soundEnabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
+}
+
+function setGroup(grp, btn) {
+  currentGroup = grp;
+  document.querySelectorAll('.grp-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  nextQuestion();
+}
+
+function pickProblem() {
+  const pool = currentGroup === 'ALL'
+    ? allProblems
+    : allProblems.filter(p => p.a === currentGroup);
+  if (pool.length === 0) return allProblems[0];
+  const idx = Math.floor(Math.random() * pool.length);
+  return pool[idx];
+}
+
+function renderChoices() {
+  const grid = document.getElementById('choicesGrid');
+  grid.innerHTML = '';
+  // Các đáp án có thể có trong phạm vi cộng <= 10 là từ 2 đến 10
+  for (let n = 2; n <= 10; n++) {
+    const btn = document.createElement('button');
+    btn.className = 'num-btn';
+    btn.textContent = n;
+    btn.onclick = () => checkAnswer(n, btn);
+    grid.appendChild(btn);
+  }
+}
+
+function nextQuestion() {
+  solvedCurrent = false;
+  currentProblem = pickProblem();
+
+  document.getElementById('equationText').innerHTML = `
+    <span>${currentProblem.a}</span>
+    <span>+</span>
+    <span>${currentProblem.b}</span>
+    <span>=</span>
+    <span class="ans-slot" id="ansSlot">?</span>
+  `;
+
+  const fb = document.getElementById('feedbackText');
+  fb.textContent = 'Bé hãy chọn kết quả đúng nhé!';
+  fb.className = 'feedback';
+
+  renderChoices();
+}
+
+function checkAnswer(chosen, btn) {
+  if (solvedCurrent) return;
+
+  totalAttempts++;
+  const slot = document.getElementById('ansSlot');
+  const fb = document.getElementById('feedbackText');
+
+  if (chosen === currentProblem.ans) {
+    solvedCurrent = true;
+    correctCount++;
+    slot.textContent = chosen;
+    slot.className = 'ans-slot correct';
+    btn.classList.add('right-pick');
+    fb.textContent = `🎉 Tinh! Đúng rồi: ${currentProblem.a} + ${currentProblem.b} = ${chosen}!`;
+    fb.className = 'feedback ok';
+    playTinh();
+    updateScore();
+
+    // Tự động chuyển sang câu mới sau 1,2 giây để bé chơi liền mạch
+    setTimeout(() => {
+      if (solvedCurrent) nextQuestion();
+    }, 1250);
+  } else {
+    slot.textContent = chosen;
+    slot.className = 'ans-slot wrong';
+    btn.classList.add('wrong-pick');
+    fb.textContent = `😅 Tè! ${chosen} chưa đúng rồi, bé thử lại nhé!`;
+    fb.className = 'feedback err';
+    playTe();
+    updateScore();
+
+    setTimeout(() => {
+      if (!solvedCurrent) {
+        slot.textContent = '?';
+        slot.className = 'ans-slot';
+      }
+    }, 650);
+  }
+}
+
+function updateScore() {
+  document.getElementById('scoreBadge').textContent = `⭐ Đúng: ${correctCount} / ${totalAttempts}`;
+}
+
+function resetScore() {
+  correctCount = 0;
+  totalAttempts = 0;
+  updateScore();
+  nextQuestion();
+}
+
+// Khởi tạo trò chơi
+nextQuestion();
+</script>
+</body>
+</html>
